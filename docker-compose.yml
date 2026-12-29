@@ -8,7 +8,7 @@ services:
         required: false
     environment:
       MONGO_URI: ${MONGO_URI:?set MONGO_URI to your Atlas connection string in .env}
-      MONGO_DB: ${MONGO_DB:-agentic_sdlc}
+      MONGO_DB: ${MONGO_DB:-agent_factory}
       ENABLE_DEV_ROUTES: "true"
     ports: ["127.0.0.1:8080:8080"]
 

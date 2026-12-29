@@ -7,7 +7,7 @@ export default function App() {
     <div className="min-h-screen">
       <nav className="flex h-14 items-center border-b border-slate-800 px-6">
         <Link to="/" className="font-semibold tracking-tight">
-          agentic-sdlc
+          agent-factory
         </Link>
       </nav>
       <Routes>

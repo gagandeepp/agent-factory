@@ -2,7 +2,7 @@
 
 Outside the container there is no agent uid, so this also needs ALLOW_UNISOLATED_BASH=true
 (accepting that agents run as you). Spends up to $2 and leaves a ready PR on
-gagandeepp/agentic-sdlc-sandbox for inspection.
+gagandeepp/agent-factory-sandbox for inspection.
 """
 
 import os

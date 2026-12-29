@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     )
 
     mongo_uri: str = "mongodb://localhost:27017"
-    mongo_db: str = "agentic_sdlc"
+    mongo_db: str = "agent_factory"
     mongo_timeout_ms: int = 3000
     enable_dev_routes: bool = False
     cors_origins: list[str] = ["http://localhost:5173"]
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     agent_anthropic_key: SecretStr | None = None
     agent_github_token: SecretStr | None = None
-    workspace_root: Path = Path("/tmp/agentic-sdlc")
+    workspace_root: Path = Path("/tmp/agent-factory")
     proxy_port: int = 0
     llm_upstream: str = "https://api.anthropic.com"
     agent_user: str | None = None
@@ -32,13 +32,13 @@ class Settings(BaseSettings):
     # Local development only: let Bash-capable roles run as the API user (no uid boundary).
     allow_unisolated_bash: bool = False
     # Orchestrator (Plan 3)
-    git_author_name: str = "agentic-sdlc"
-    git_author_email: str = "agentic-sdlc@users.noreply.github.com"
+    git_author_name: str = "agent-factory"
+    git_author_email: str = "agent-factory@users.noreply.github.com"
     run_timeout_s: float = 3000.0  # active time; gate and CI waits don't count
     ci_poll_interval_s: float = 15.0
     ci_poll_timeout_s: float = 600.0
     max_diff_bytes: int = 60_000
-    default_repo: str = "gagandeepp/agentic-sdlc-sandbox"
+    default_repo: str = "gagandeepp/agent-factory-sandbox"
     github_api_url: str = "https://api.github.com"
     github_clone_base: str = "https://github.com"
     # One agent uid serves every run and is wiped after each session, so runs can't overlap

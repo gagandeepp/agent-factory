@@ -16,10 +16,10 @@ from app.gitops.repo import GIT_DIR_MODE, lock_down
 _SEED_ENV = {
     "GIT_CONFIG_NOSYSTEM": "1",
     "GIT_CONFIG_GLOBAL": "/dev/null",
-    "GIT_AUTHOR_NAME": "agentic-sdlc seed",
-    "GIT_AUTHOR_EMAIL": "seed@agentic-sdlc.invalid",
-    "GIT_COMMITTER_NAME": "agentic-sdlc seed",
-    "GIT_COMMITTER_EMAIL": "seed@agentic-sdlc.invalid",
+    "GIT_AUTHOR_NAME": "agent-factory seed",
+    "GIT_AUTHOR_EMAIL": "seed@agent-factory.invalid",
+    "GIT_COMMITTER_NAME": "agent-factory seed",
+    "GIT_COMMITTER_EMAIL": "seed@agent-factory.invalid",
 }
 
 

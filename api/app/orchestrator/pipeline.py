@@ -72,7 +72,7 @@ PUBLISHED_DOCS = {
     ArtifactKind.REVIEW: "review.md",
     ArtifactKind.TEST_REPORT: "test-report.md",
 }
-PROJECT_URL = "https://github.com/gagandeepp/agentic-sdlc"
+PROJECT_URL = "https://github.com/gagandeepp/agent-factory"
 
 
 @dataclass(frozen=True)
@@ -602,7 +602,7 @@ class Pipeline:
         self._state.release_plan_id = record.id
         plan = ReleasePlan.model_validate(record.data)
         footer = (
-            f"\n\n---\nOpened by [agentic-sdlc]({PROJECT_URL}) run `{self.run_id}`. "
+            f"\n\n---\nOpened by [agent-factory]({PROJECT_URL}) run `{self.run_id}`. "
             f"Requirements, design, review and test report: `docs/sdlc/{self.run_id}/`.\n"
         )
         title = (await self._publishable(plan.pr_title, "pull request title")).strip()
@@ -618,7 +618,7 @@ class Pipeline:
                 await asyncio.to_thread(self._repo.write_file, path, text)
         await self._repo.commit_all(self._commit_message("docs: add SDLC artifacts"))
         await self._push()
-        title = title or f"agentic-sdlc run {self.run_id}"
+        title = title or f"agent-factory run {self.run_id}"
         if self._state.pr_number is None:
             pr = await self._d.github.open_pull_request(
                 self._target.repo, head=self._branch, base=self._target.base_branch,
@@ -697,7 +697,7 @@ class Pipeline:
         return first if len(first) <= 60 else first[:57] + "..."
 
     def _commit_message(self, subject: str) -> str:
-        return f"{subject}\n\nagentic-sdlc run {self.run_id}"
+        return f"{subject}\n\nagent-factory run {self.run_id}"
 
     def _next_attempt(self, phase: Phase) -> int:
         attempt = self._state.attempts.get(phase.value, 0) + 1

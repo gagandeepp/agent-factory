@@ -1,4 +1,4 @@
-# agentic-sdlc: design spec
+# agent-factory: design spec
 
 _Status: approved, 2026-10-13_
 
@@ -139,7 +139,7 @@ SSE rather than WebSocket: server→client only, works through Cloud Run, auto-r
 
 ## Repo layout
 ```
-agentic-sdlc/
+agent-factory/
   api/                    # Python 3.12, uv
     app/main.py           # FastAPI app, routes
     app/events/           # Pydantic event models, EventBus, Mongo event store
@@ -176,7 +176,7 @@ agentic-sdlc/
   - Mongo via testcontainers.
 - **Frontend**: Vitest for the reducer (fixture JSONL → expected view state) and components; Playwright e2e replays a fixture run (graph animates, timeline fills, metrics totals match fixture sums).
 - A keyless scripted pipeline (`POST /api/dev/scripted-runs`) runs the real orchestrator with scripted agents, a local bare remote and an in-memory GitHub.
-- **Live smoke** (opt-in, `make smoke`, needs keys): a small requirement against the `agentic-sdlc-sandbox` repo (its app comes from a separate use case the owner will define) reaches a draft PR.
+- **Live smoke** (opt-in, `make smoke`, needs keys): a small requirement against the `agent-factory-sandbox` repo (its app comes from a separate use case the owner will define) reaches a draft PR.
 - **CI**: ruff, mypy, eslint, tsc, both test suites, generated-types freshness check, docker build.
 
 ## Milestones (each ends green and demoable)

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { errorMessage, startRun, startScriptedRun } from '../../lib/api'
 
-export const DEFAULT_REPO = 'gagandeepp/agentic-sdlc-sandbox'
+export const DEFAULT_REPO = 'gagandeepp/agent-factory-sandbox'
 
 const field = 'rounded bg-slate-950 px-2 py-1.5 text-sm'
 

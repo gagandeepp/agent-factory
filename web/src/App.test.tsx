@@ -14,6 +14,6 @@ test('renders the shell with the runs page at /', () => {
       <App />
     </MemoryRouter>,
   )
-  expect(screen.getByRole('link', { name: 'agentic-sdlc' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'agent-factory' })).toHaveAttribute('href', '/')
   expect(screen.getByRole('heading', { name: 'Runs' })).toBeInTheDocument()
 })
