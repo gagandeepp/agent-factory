@@ -34,7 +34,7 @@ test('starts a live run against the sandbox by default and opens it', async () =
   expect(url).toBe('/api/runs')
   expect(JSON.parse(String(init?.body))).toEqual({
     requirement: 'Add a /health endpoint',
-    repo: 'gagandeepp/agentic-sdlc-sandbox',
+    repo: 'gagandeepp/agent-factory-sandbox',
     base_branch: 'main',
     budget_usd: 5,
   })

@@ -125,7 +125,7 @@ def create_proxy_app(
         return Response(status_code=200)
 
     async def not_found(_: Request) -> Response:
-        return _error(404, "not available through the agentic-sdlc proxy", "not_found_error")
+        return _error(404, "not available through the agent-factory proxy", "not_found_error")
 
     async def forward(request: Request, *, metered: bool) -> Response:
         grant = registry.lookup(_token(request))

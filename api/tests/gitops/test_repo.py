@@ -10,7 +10,7 @@ from pydantic import SecretStr
 from app.gitops.local import create_local_remote
 from app.gitops.repo import GitError, GitIdentity, PushRefused, RunRepo
 
-IDENTITY = GitIdentity("agentic-sdlc", "agentic-sdlc@users.noreply.github.com")
+IDENTITY = GitIdentity("agent-factory", "agent-factory@users.noreply.github.com")
 CREDENTIAL_QUERY = b"protocol=https\nhost=github.com\n\n"
 
 

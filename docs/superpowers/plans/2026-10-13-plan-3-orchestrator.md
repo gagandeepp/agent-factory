@@ -17,7 +17,7 @@
 - React 19, React Router 8, Zustand, Vitest + Testing Library.
 - Docker (python:3.12-slim + Node 22 copied from `node:22-slim`).
 
-**Spec:** `docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md`. **Overview plan** (decisions, research, review findings [B#]/[I#]): `docs/superpowers/plans/2026-10-13-m3-m4-overview.md`. Plan 2 code is merged (`cdd137d`, PR #3).
+**Spec:** `docs/superpowers/specs/2026-10-13-agent-factory-design.md`. **Overview plan** (decisions, research, review findings [B#]/[I#]): `docs/superpowers/plans/2026-10-13-m3-m4-overview.md`. Plan 2 code is merged (`cdd137d`, PR #3).
 
 ## Deviations from the overview (found while writing this plan)
 
@@ -87,9 +87,9 @@
 
 ### Task 1: Seed the sandbox repository
 
-Outward-facing: this pushes to the public `gagandeepp/agentic-sdlc-sandbox`, which the user approved in the overview ("Seed the sandbox now"). None of these files live in `agentic-sdlc`.
+Outward-facing: this pushes to the public `gagandeepp/agent-factory-sandbox`, which the user approved in the overview ("Seed the sandbox now"). None of these files live in `agent-factory`.
 
-**Files** (in a new checkout at `~/personal/agentic-sdlc-sandbox`):
+**Files** (in a new checkout at `~/personal/agent-factory-sandbox`):
 - Create:
   - `README.md`, `pyproject.toml`, `.gitignore`
   - `src/sandbox_app/__init__.py`, `src/sandbox_app/app.py`, `tests/test_app.py`
@@ -107,12 +107,12 @@ Outward-facing: this pushes to the public `gagandeepp/agentic-sdlc-sandbox`, whi
 
 - [ ] **Step 1: Write the Python service and its tests**
 
-`~/personal/agentic-sdlc-sandbox/pyproject.toml`:
+`~/personal/agent-factory-sandbox/pyproject.toml`:
 ```toml
 [project]
 name = "sandbox-app"
 version = "0.1.0"
-description = "Placeholder service for agentic-sdlc runs"
+description = "Placeholder service for agent-factory runs"
 requires-python = ">=3.12"
 dependencies = []
 
@@ -129,7 +129,7 @@ testpaths = ["tests"]
 
 `src/sandbox_app/__init__.py`:
 ```python
-"""A placeholder service that agentic-sdlc agents change through pull requests."""
+"""A placeholder service that agent-factory agents change through pull requests."""
 ```
 
 `src/sandbox_app/app.py`:
@@ -227,7 +227,7 @@ __pycache__/
 node_modules/
 ```
 
-Run: `cd ~/personal/agentic-sdlc-sandbox && uv run pytest -q`
+Run: `cd ~/personal/agent-factory-sandbox && uv run pytest -q`
 Expected: `3 passed` (uv creates `uv.lock` and the venv).
 
 - [ ] **Step 2: Write the TypeScript module and its tests**
@@ -290,9 +290,9 @@ Expected: `2 passed`, typecheck clean, and `package-lock.json` plus the `devDepe
 
 `README.md`:
 ````markdown
-# agentic-sdlc-sandbox
+# agent-factory-sandbox
 
-A placeholder target repository for [agentic-sdlc](https://github.com/gagandeepp/agentic-sdlc): its Claude agents open pull requests here. A real application replaces this once its use case is defined.
+A placeholder target repository for [agent-factory](https://github.com/gagandeepp/agent-factory): its Claude agents open pull requests here. A real application replaces this once its use case is defined.
 
 | Path | What | Tests |
 |---|---|---|
@@ -301,7 +301,7 @@ A placeholder target repository for [agentic-sdlc](https://github.com/gagandeepp
 
 Run the service with `PYTHONPATH=src uv run python -m sandbox_app.app`, then open http://127.0.0.1:8000/.
 
-CI (`.github/workflows/ci.yml`) runs both test suites on every push and pull request. agentic-sdlc agents can't change workflow files.
+CI (`.github/workflows/ci.yml`) runs both test suites on every push and pull request. agent-factory agents can't change workflow files.
 ````
 
 `.github/workflows/ci.yml`:
@@ -341,18 +341,18 @@ jobs:
 - [ ] **Step 4: Commit and push to the empty sandbox repo**
 
 ```bash
-cd ~/personal/agentic-sdlc-sandbox
+cd ~/personal/agent-factory-sandbox
 git init -b main
 git config user.email   # must print the personal address (includeIf under ~/personal/)
 git add -A && git commit -m "Placeholder service, TS module, and CI" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-git remote add origin git@github-personal:gagandeepp/agentic-sdlc-sandbox.git
+git remote add origin git@github-personal:gagandeepp/agent-factory-sandbox.git
 git push -u origin main
 ```
 
 - [ ] **Step 5: Verify CI passes**
 
-Run: `GH_TOKEN=$(gh auth token -u gagandeepp) gh run watch --repo gagandeepp/agentic-sdlc-sandbox --exit-status $(GH_TOKEN=$(gh auth token -u gagandeepp) gh run list --repo gagandeepp/agentic-sdlc-sandbox --limit 1 --json databaseId -q '.[0].databaseId')`
-Expected: both jobs succeed. Update the `agentic-sdlc-project` memory: the sandbox now holds a placeholder app until the real use case arrives.
+Run: `GH_TOKEN=$(gh auth token -u gagandeepp) gh run watch --repo gagandeepp/agent-factory-sandbox --exit-status $(GH_TOKEN=$(gh auth token -u gagandeepp) gh run list --repo gagandeepp/agent-factory-sandbox --limit 1 --json databaseId -q '.[0].databaseId')`
+Expected: both jobs succeed. Update the `agent-factory-project` memory: the sandbox now holds a placeholder app until the real use case arrives.
 
 ---
 
@@ -765,7 +765,7 @@ from pydantic import SecretStr
 from app.gitops.local import create_local_remote
 from app.gitops.repo import GitError, GitIdentity, PushRefused, RunRepo
 
-IDENTITY = GitIdentity("agentic-sdlc", "agentic-sdlc@users.noreply.github.com")
+IDENTITY = GitIdentity("agent-factory", "agent-factory@users.noreply.github.com")
 CREDENTIAL_QUERY = b"protocol=https\nhost=github.com\n\n"
 
 
@@ -973,10 +973,10 @@ from pathlib import Path
 _SEED_ENV = {
     "GIT_CONFIG_NOSYSTEM": "1",
     "GIT_CONFIG_GLOBAL": "/dev/null",
-    "GIT_AUTHOR_NAME": "agentic-sdlc seed",
-    "GIT_AUTHOR_EMAIL": "seed@agentic-sdlc.invalid",
-    "GIT_COMMITTER_NAME": "agentic-sdlc seed",
-    "GIT_COMMITTER_EMAIL": "seed@agentic-sdlc.invalid",
+    "GIT_AUTHOR_NAME": "agent-factory seed",
+    "GIT_AUTHOR_EMAIL": "seed@agent-factory.invalid",
+    "GIT_COMMITTER_NAME": "agent-factory seed",
+    "GIT_COMMITTER_EMAIL": "seed@agent-factory.invalid",
 }
 
 
@@ -1613,7 +1613,7 @@ class HttpGitHubClient:
             "Authorization": f"Bearer {self._token.get_secret_value()}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "agentic-sdlc",
+            "User-Agent": "agent-factory",
         }
         try:
             response = await self._http.request(
@@ -3552,7 +3552,7 @@ git commit -m "feat(api): scripted agents, in-memory GitHub and a keyword input 
 - Consumes everything from Tasks 2–9, plus Plan 2's `AgentRunner`/`AgentSpec`, `ARTIFACT_MODELS`, `render_markdown`, `ReleasePlan` and `ProxyRegistry`.
 - Produces:
   - New `Settings` fields:
-    - `git_author_name="agentic-sdlc"`, `git_author_email="agentic-sdlc@users.noreply.github.com"`;
+    - `git_author_name="agent-factory"`, `git_author_email="agent-factory@users.noreply.github.com"`;
     - `run_timeout_s=3000.0`;
     - `ci_poll_interval_s=15.0`, `ci_poll_timeout_s=600.0`;
     - `max_diff_bytes=60_000`.
@@ -3568,8 +3568,8 @@ git commit -m "feat(api): scripted agents, in-memory GitHub and a keyword input 
 Add to `api/app/settings.py`, after `allow_unisolated_bash`:
 ```python
     # Orchestrator (Plan 3)
-    git_author_name: str = "agentic-sdlc"
-    git_author_email: str = "agentic-sdlc@users.noreply.github.com"
+    git_author_name: str = "agent-factory"
+    git_author_email: str = "agent-factory@users.noreply.github.com"
     run_timeout_s: float = 3000.0  # active time; gate and CI waits don't count
     ci_poll_interval_s: float = 15.0
     ci_poll_timeout_s: float = 600.0
@@ -4136,7 +4136,7 @@ PUBLISHED_DOCS = {
     ArtifactKind.REVIEW: "review.md",
     ArtifactKind.TEST_REPORT: "test-report.md",
 }
-PROJECT_URL = "https://github.com/gagandeepp/agentic-sdlc"
+PROJECT_URL = "https://github.com/gagandeepp/agent-factory"
 
 
 @dataclass(frozen=True)
@@ -4625,7 +4625,7 @@ class Pipeline:
         self._state.release_plan_id = record.id
         plan = ReleasePlan.model_validate(record.data)
         footer = (
-            f"\n\n---\nOpened by [agentic-sdlc]({PROJECT_URL}) run `{self.run_id}`. "
+            f"\n\n---\nOpened by [agent-factory]({PROJECT_URL}) run `{self.run_id}`. "
             f"Requirements, design, review and test report: `docs/sdlc/{self.run_id}/`.\n"
         )
         title = (await self._publishable(plan.pr_title, "pull request title")).strip()
@@ -4639,7 +4639,7 @@ class Pipeline:
                 self._repo.write_file(f"docs/sdlc/{self.run_id}/{name}", text)
         await self._repo.commit_all(self._commit_message("docs: add SDLC artifacts"))
         await self._push()
-        title = title or f"agentic-sdlc run {self.run_id}"
+        title = title or f"agent-factory run {self.run_id}"
         if self._state.pr_number is None:
             pr = await self._d.github.open_pull_request(
                 self._target.repo, head=self._branch, base=self._target.base_branch,
@@ -4716,7 +4716,7 @@ class Pipeline:
         return first if len(first) <= 60 else first[:57] + "..."
 
     def _commit_message(self, subject: str) -> str:
-        return f"{subject}\n\nagentic-sdlc run {self.run_id}"
+        return f"{subject}\n\nagent-factory run {self.run_id}"
 
     def _next_attempt(self, phase: Phase) -> int:
         attempt = self._state.attempts.get(phase.value, 0) + 1
@@ -4779,7 +4779,7 @@ git commit -m "feat(api): SDLC pipeline with gates, loops, checkpoints, resume, 
 - Consumes: `Pipeline`, `PipelineDeps`, `RunControl`, `RunTarget` (Task 10), `GateBroker` (Task 7), `ProxyInputGuard` (Task 6), `HttpGitHubClient` (Task 4), the scripted stand-ins (Task 9), and `create_local_remote` (Task 3).
 - Produces:
   - New `Settings` fields:
-    - `default_repo="gagandeepp/agentic-sdlc-sandbox"`;
+    - `default_repo="gagandeepp/agent-factory-sandbox"`;
     - `github_api_url="https://api.github.com"`, `github_clone_base="https://github.com"`;
     - `max_concurrent_runs=1`;
     - `scripted_agent_delay_s=1.0`.
@@ -4800,7 +4800,7 @@ git commit -m "feat(api): SDLC pipeline with gates, loops, checkpoints, resume, 
 
 Add to `api/app/settings.py`, under the Plan 3 block:
 ```python
-    default_repo: str = "gagandeepp/agentic-sdlc-sandbox"
+    default_repo: str = "gagandeepp/agent-factory-sandbox"
     github_api_url: str = "https://api.github.com"
     github_clone_base: str = "https://github.com"
     max_concurrent_runs: int = 1
@@ -5577,7 +5577,7 @@ test('starts a live run against the sandbox by default and opens it', async () =
   expect(url).toBe('/api/runs')
   expect(JSON.parse(String(init?.body))).toEqual({
     requirement: 'Add a /health endpoint',
-    repo: 'gagandeepp/agentic-sdlc-sandbox',
+    repo: 'gagandeepp/agent-factory-sandbox',
     base_branch: 'main',
     budget_usd: 5,
   })
@@ -5910,7 +5910,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { errorMessage, startRun, startScriptedRun } from '../../lib/api'
 
-export const DEFAULT_REPO = 'gagandeepp/agentic-sdlc-sandbox'
+export const DEFAULT_REPO = 'gagandeepp/agent-factory-sandbox'
 
 const field = 'rounded bg-slate-950 px-2 py-1.5 text-sm'
 
@@ -6288,7 +6288,7 @@ git commit -m "feat(web): new-run form, gate panel, abort/resume controls and ar
 - Modify:
   - `api/Dockerfile`
   - `.env.example`, `README.md`, `Makefile`
-  - `docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md`
+  - `docs/superpowers/specs/2026-10-13-agent-factory-design.md`
 
 **Interfaces:**
 - Produces:
@@ -6353,7 +6353,7 @@ Run `docker compose down` when done. Record the outputs in the PR description.
 Append to `.env.example`:
 ```bash
 # Orchestrator (Plan 3). Live runs target this repo unless the GUI form says otherwise.
-# DEFAULT_REPO=gagandeepp/agentic-sdlc-sandbox
+# DEFAULT_REPO=gagandeepp/agent-factory-sandbox
 # MAX_CONCURRENT_RUNS=1
 ```
 
@@ -6379,10 +6379,10 @@ A run takes a requirement through BA → **requirements gate** → Architect →
 
 Try it without keys (scripted agents, a local git remote and an in-memory GitHub): `docker compose up --build -d`, open http://localhost:5173, type a requirement and choose **Scripted demo (no keys)**.
 
-Live runs need `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env`. The token should be a fine-grained PAT for the target repo only, with Contents RW, Pull requests RW, Checks R and Commit statuses R. Choose **Start run**; the default target is [agentic-sdlc-sandbox](https://github.com/gagandeepp/agentic-sdlc-sandbox). `make smoke` runs one live run end to end (about $1–2).
+Live runs need `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env`. The token should be a fine-grained PAT for the target repo only, with Contents RW, Pull requests RW, Checks R and Commit statuses R. Choose **Start run**; the default target is [agent-factory-sandbox](https://github.com/gagandeepp/agent-factory-sandbox). `make smoke` runs one live run end to end (about $1–2).
 ````
 
-In the spec (`docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md`):
+In the spec (`docs/superpowers/specs/2026-10-13-agent-factory-design.md`):
 - In "Security model", in the **Git dir outside the agent's reach** bullet, add a sub-bullet: "`/work` is sticky, and `/work/runs`, `/work/git` and each run directory are API-owned and group read-only (2750). Agents can write inside a run's `repo/` but can't rename or replace the tree or a git dir. The API refuses a symlinked tree, and it reads the README and writes `docs/sdlc/` without following symlinks (revised 2026-10-13, Plan 3)."
 - Replace the **Publish** guardrail bullet with: "**Publish:** everything sent to GitHub passes NeMo `injection detection` in `omit` mode with our YARA rules for leaked keys and tokens (Anthropic, GitHub, AWS) and active content (`<script>`, `javascript:`). A removal emits `guardrail.blocked(redacted-before-publish)`; if the rails fail, nothing is published. (Presidio was dropped: NeMo's integration requires the ~560 MB `en_core_web_lg` model. NeMo's built-in `xss`/`template` rules would delete legitimate `{{ }}` and link text in omit mode.)"
 - In "Decisions → Human gates", append: "Each `gate.opened` lists its allowed actions. Escalations (loop limits, agent failures) offer Approve (proceed or retry), Request changes and Abort. Release-gate feedback goes back to Dev, and the same PR is updated."
@@ -6415,7 +6415,7 @@ git commit -m "build: Node 22 and a sticky /work layout in the API image; docume
 
 Outside the container there is no agent uid, so this also needs ALLOW_UNISOLATED_BASH=true
 (accepting that agents run as you). Spends up to $2 and leaves a ready PR on
-gagandeepp/agentic-sdlc-sandbox for inspection.
+gagandeepp/agent-factory-sandbox for inspection.
 """
 
 import os
@@ -6502,6 +6502,6 @@ git commit -m "test(api): live pipeline smoke test against the sandbox repo" -m 
 - [ ] **Final review:** a fresh-context Opus reviewer (superpowers:requesting-code-review) reads the whole branch against this plan, the overview and the spec. Fix the confirmed findings with tests and commit them, then re-run the verification.
 - [ ] **Pull request:**
   - Push `plan-3-orchestrator` as `gagandeepp`.
-  - Open a PR to `main` with `GH_TOKEN=$(gh auth token -u gagandeepp) gh pr create --repo gagandeepp/agentic-sdlc`. The body covers the summary, deviations, security notes, verification (including the container permission matrix) and what wasn't run (the live smoke, if there are no keys), and ends with the Claude Code attribution line.
+  - Open a PR to `main` with `GH_TOKEN=$(gh auth token -u gagandeepp) gh pr create --repo gagandeepp/agent-factory`. The body covers the summary, deviations, security notes, verification (including the container permission matrix) and what wasn't run (the live smoke, if there are no keys), and ends with the Claude Code attribution line.
   - Wait for CI and fix any failures.
 - [ ] **Wiki:** mark M4 "🔵 In review (PR #<n>)" on the Milestones page, and "✅ Done" once it's merged.

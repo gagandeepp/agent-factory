@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, FastAPI, asyncio, git worktrees, pytest + testcontainers (MongoDB), Claude Agent SDK, React 19 + Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md` (Security model, Agent contracts, Parallel dev scheduler). Overview this plan was written from: `docs/superpowers/plans/2026-10-13-m5-m6-overview.md` ("Plan 4 — M5"). Task 12 updates the spec where this plan deviates.
+**Spec:** `docs/superpowers/specs/2026-10-13-agent-factory-design.md` (Security model, Agent contracts, Parallel dev scheduler). Overview this plan was written from: `docs/superpowers/plans/2026-10-13-m5-m6-overview.md` ("Plan 4 — M5"). Task 12 updates the spec where this plan deviates.
 
 ## How this plan was checked
 
@@ -1511,7 +1511,7 @@ ERROR tests/llm/test_proxy.py
  
 @@ -20,8 +21,16 @@ log = logging.getLogger(__name__)
  
- BUDGET_EXHAUSTED_MESSAGE = "agentic-sdlc run budget exhausted"
+ BUDGET_EXHAUSTED_MESSAGE = "agent-factory run budget exhausted"
  
  
 +class Reservation(StrEnum):
@@ -1980,7 +1980,7 @@ async def test_a_uid_whose_processes_survive_raises_instead_of_looking_clean(
 -from app.gitops.repo import GitError, GitIdentity, PushRefused, RunRepo
 +from app.gitops.repo import GitError, GitIdentity, PushRefused, RunRepo, agent_processes_alive
  
- IDENTITY = GitIdentity("agentic-sdlc", "agentic-sdlc@users.noreply.github.com")
+ IDENTITY = GitIdentity("agent-factory", "agent-factory@users.noreply.github.com")
  CREDENTIAL_QUERY = b"protocol=https\nhost=github.com\n\n"
  
 @@ -129,13 +129,13 @@ async def test_push_refuses_workflow_changes_other_branches_and_live_agents(
@@ -2019,7 +2019,7 @@ async def test_a_uid_whose_processes_survive_raises_instead_of_looking_clean(
 +++ b/api/tests/test_settings.py
 @@ -29,12 +29,28 @@ def test_tests_can_ignore_env_files(tmp_path: Path, monkeypatch: pytest.MonkeyPa
      settings = Settings(_env_file=None)
-     assert settings.mongo_db == "agentic_sdlc"
+     assert settings.mongo_db == "agent_factory"
      assert settings.agent_anthropic_key is None
      assert settings.proxy_port == 0
 -    assert settings.agent_user is None
@@ -2449,7 +2449,7 @@ ERROR tests/agents/test_runner.py
      # In the container the entrypoint moves keys into /run/agentic/keys.env (readable by the
 @@ -26,9 +30,10 @@ class Settings(BaseSettings):
      agent_github_token: SecretStr | None = None
-     workspace_root: Path = Path("/tmp/agentic-sdlc")
+     workspace_root: Path = Path("/tmp/agent-factory")
      proxy_port: int = 0
      llm_upstream: str = "https://api.anthropic.com"
 -    agent_user: str | None = None
@@ -2461,7 +2461,7 @@ ERROR tests/agents/test_runner.py
      # Orchestrator (Plan 3)
 @@ -40,8 +45,26 @@ class Settings(BaseSettings):
      max_diff_bytes: int = 60_000
-     default_repo: str = "gagandeepp/agentic-sdlc-sandbox"
+     default_repo: str = "gagandeepp/agent-factory-sandbox"
      github_api_url: str = "https://api.github.com"
      github_clone_base: str = "https://github.com"
 -    # One agent uid serves every run and is wiped after each session, so runs can't overlap
@@ -2646,18 +2646,18 @@ Expected: PASS (353 passed); lint and types clean.
 +# MAX_PARALLEL_DEVS=3
  
  # Orchestrator (Plan 3). Live runs target this repo unless the GUI form says otherwise.
- # DEFAULT_REPO=gagandeepp/agentic-sdlc-sandbox
+ # DEFAULT_REPO=gagandeepp/agent-factory-sandbox
 ```
 
 - [ ] **Step 6: Build the image and check the pool in a real container**
 
-Run: `docker build -t agentic-sdlc-api:plan4 api/` (the build runs `visudo -c` against the real sudo, so an invalid sudoers file fails the build).
+Run: `docker build -t agent-factory-api:plan4 api/` (the build runs `visudo -c` against the real sudo, so an invalid sudoers file fails the build).
 
 Then start the real entrypoint (Mongo isn't needed for this: the API starts degraded) and run the checks as `appuser`:
 
 ```bash
 docker rm -f p4check >/dev/null 2>&1
-docker run -d --name p4check -e MONGO_URI=mongodb://127.0.0.1:1 -e MONGO_TIMEOUT_MS=500 agentic-sdlc-api:plan4
+docker run -d --name p4check -e MONGO_URI=mongodb://127.0.0.1:1 -e MONGO_TIMEOUT_MS=500 agent-factory-api:plan4
 sleep 6   # uvicorn is up when `docker logs p4check` shows "Application startup complete"
 docker exec -i -u appuser p4check bash -s <<'EOF'
 set -u
@@ -2812,7 +2812,7 @@ git commit -m "feat(api): pooled agent uids, a cleanup that kills and verifies, 
 +    read_inside,
 +)
  
- IDENTITY = GitIdentity("agentic-sdlc", "agentic-sdlc@users.noreply.github.com")
+ IDENTITY = GitIdentity("agent-factory", "agent-factory@users.noreply.github.com")
  CREDENTIAL_QUERY = b"protocol=https\nhost=github.com\n\n"
  
 @@ -76,8 +84,9 @@ async def test_git_dir_is_outside_the_tree_and_group_read_only(tmp_path: Path, r
@@ -4145,7 +4145,7 @@ FAILED tests/orchestrator/test_pipeline.py::test_happy_path_reaches_a_ready_pull
      ArtifactKind.REVIEW: "review.md",
      ArtifactKind.TEST_REPORT: "test-report.md",
  }
- PROJECT_URL = "https://github.com/gagandeepp/agentic-sdlc"
+ PROJECT_URL = "https://github.com/gagandeepp/agent-factory"
 +DEV_AGENT = "dev-1"  # fixes after review, QA or a release request run as the first developer
  
  
@@ -4867,7 +4867,7 @@ FAILED tests/orchestrator/test_pipeline.py::test_happy_path_reaches_a_ready_pull
 @@ -74,8 +88,9 @@ PUBLISHED_DOCS = {
      ArtifactKind.TEST_REPORT: "test-report.md",
  }
- PROJECT_URL = "https://github.com/gagandeepp/agentic-sdlc"
+ PROJECT_URL = "https://github.com/gagandeepp/agent-factory"
  DEV_AGENT = "dev-1"  # fixes after review, QA or a release request run as the first developer
 +INTEGRATOR_AGENT = "integrator"
  
@@ -5277,7 +5277,7 @@ git commit -m "feat(api): build tasks in parallel waves, merge task branches in 
 +++ b/web/src/features/runs/NewRunForm.test.tsx
 @@ -36,11 +36,24 @@ test('starts a live run against the sandbox by default and opens it', async () =
      requirement: 'Add a /health endpoint',
-     repo: 'gagandeepp/agentic-sdlc-sandbox',
+     repo: 'gagandeepp/agent-factory-sandbox',
      base_branch: 'main',
      budget_usd: 5,
 +    max_parallel_devs: 3,
@@ -5445,7 +5445,7 @@ Tests  2 failed | 2 passed (4)
  import { useNavigate } from 'react-router'
  import { errorMessage, startRun, startScriptedRun } from '../../lib/api'
  
- export const DEFAULT_REPO = 'gagandeepp/agentic-sdlc-sandbox'
+ export const DEFAULT_REPO = 'gagandeepp/agent-factory-sandbox'
 +const DEV_CHOICES = [1, 2, 3]
  
  const field = 'rounded bg-slate-950 px-2 py-1.5 text-sm'
@@ -5550,7 +5550,7 @@ git commit -m "feat: max parallel developers on runs and in the form; the script
 **Files:**
 - Modify: `README.md`
 - Test (new): `api/tests/live/test_parallel_live.py`
-- Modify: `docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md`
+- Modify: `docs/superpowers/specs/2026-10-13-agent-factory-design.md`
 
 - [ ] **Step 1: Update the spec and the README**
 
@@ -5578,7 +5578,7 @@ git commit -m "feat: max parallel developers on runs and in the form; the script
  
  Try it without keys (scripted agents, a local git remote and an in-memory GitHub): `docker compose up --build -d`, open http://localhost:5173, type a requirement and choose **Scripted demo (no keys)**.
  
- Live runs need `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env`. The token should be a fine-grained PAT for the target repo only, with Contents RW, Pull requests RW, Checks R and Commit statuses R. Choose **Start run**; the default target is [agentic-sdlc-sandbox](https://github.com/gagandeepp/agentic-sdlc-sandbox). `make smoke` runs one live run end to end (about $1–2).
+ Live runs need `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env`. The token should be a fine-grained PAT for the target repo only, with Contents RW, Pull requests RW, Checks R and Commit statuses R. Choose **Start run**; the default target is [agent-factory-sandbox](https://github.com/gagandeepp/agent-factory-sandbox). `make smoke` runs one live run end to end (about $1–2).
 +
 +## Parallel developers (M5)
 +
@@ -5589,11 +5589,11 @@ git commit -m "feat: max parallel developers on runs and in the form; the script
 +- **Try it without keys:** the scripted demo builds three tasks, two of them in parallel, and their merge conflicts on the README so the Integrator runs.
 ````
 
-**Modify `docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md`**
+**Modify `docs/superpowers/specs/2026-10-13-agent-factory-design.md`**
 
 ```diff
---- a/docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md
-+++ b/docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md
+--- a/docs/superpowers/specs/2026-10-13-agent-factory-design.md
++++ b/docs/superpowers/specs/2026-10-13-agent-factory-design.md
 @@ -44,18 +44,19 @@ Greenfield project. Container runtime: Python 3.12, Node 22 (web build only).
  
  ### Security model (key design point)
@@ -5652,7 +5652,7 @@ The requirement has two independent parts in different directories (a Python end
 TypeScript helper), so the Architect should plan at least two tasks that build at the same
 time. Outside the container there is no pool of agent users, so this also needs
 ALLOW_UNISOLATED_BASH=true (accepting that agents run as you). Spends up to $3 and leaves a
-ready PR on gagandeepp/agentic-sdlc-sandbox for inspection.
+ready PR on gagandeepp/agent-factory-sandbox for inspection.
 """
 
 import os
@@ -5724,7 +5724,7 @@ async def test_a_live_parallel_run_merges_two_developers_into_one_pull_request(
     assert f"docs/sdlc/{run_id}/design.md" in files
 ```
 
-It is skipped unless `RUN_LIVE=1`, so the suite stays green without keys. **Do not run it without asking the user:** it spends up to $3 and opens a PR on `gagandeepp/agentic-sdlc-sandbox`. Once the user has put `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env` (never read or print it) and agrees:
+It is skipped unless `RUN_LIVE=1`, so the suite stays green without keys. **Do not run it without asking the user:** it spends up to $3 and opens a PR on `gagandeepp/agent-factory-sandbox`. Once the user has put `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env` (never read or print it) and agrees:
 
 1. Run the test locally (outside the container there is no uid pool, so agents run as you, which needs `ALLOW_UNISOLATED_BASH=true` in `.env`):
 
@@ -5752,7 +5752,7 @@ Expected: all green and `git status` clean apart from your edits (the generated 
 
 ```bash
 git add README.md api/tests/live/test_parallel_live.py \
-  docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md
+  docs/superpowers/specs/2026-10-13-agent-factory-design.md
 git commit -m "docs: spec and README for parallel developers; live parallel smoke test"
 ```
 
@@ -5760,4 +5760,4 @@ git commit -m "docs: spec and README for parallel developers; live parallel smok
 
 1. Request a fresh-context review of the whole branch (`superpowers:requesting-code-review`), pointing it at the **Review Focus** section of this plan and the isolation, git and cancellation code (`isolation.py`, `repo.py`, `pipeline.py`, `parallel.py`, the Dockerfile). Fix what it finds.
 2. **Ask the user** before pushing the branch or opening the pull request. The PR description lists: the waves/merge/Integrator design, the uid pool, the three corrections to M3 (the cleanup command, zombie reaping, the fail-open guard), the budget `busy` state, and what was and wasn't run live.
-3. After the PR is merged **and the user agrees**, update the wiki (`Milestones` page: M5 ✅ Done with the PR link; Plan 4 done) and the project memory. The wiki is a separate git repo (`gagandeepp/agentic-sdlc.wiki.git`): publishing to it is outward-facing too.
+3. After the PR is merged **and the user agrees**, update the wiki (`Milestones` page: M5 ✅ Done with the PR link; Plan 4 done) and the project memory. The wiki is a separate git repo (`gagandeepp/agent-factory.wiki.git`): publishing to it is outward-facing too.

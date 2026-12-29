@@ -1,11 +1,11 @@
-# agentic-sdlc
+# agent-factory
 
 A team of Claude agents takes a free-text requirement to a GitHub pull request, the way a manual SDLC does: BA → Architect → parallel Devs → Integrator → Reviewer → QA → DevOps, with human approval gates. A React "mission control" GUI shows the run live: agent interactions, the messages passed between agents, context size, and input/output tokens.
 
-> **Status:** under construction. Progress is tracked in the [milestones](https://github.com/gagandeepp/agentic-sdlc/wiki/Milestones).
+> **Status:** under construction. Progress is tracked in the [milestones](https://github.com/gagandeepp/agent-factory/wiki/Milestones).
 
-- Design spec: [docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md](docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md)
-- Design discussion: [#1](https://github.com/gagandeepp/agentic-sdlc/discussions/1)
+- Design spec: [docs/superpowers/specs/2026-10-13-agent-factory-design.md](docs/superpowers/specs/2026-10-13-agent-factory-design.md)
+- Design discussion: [#1](https://github.com/gagandeepp/agent-factory/discussions/1)
 
 ## Quick start
 
@@ -61,4 +61,4 @@ A run takes a requirement through BA → **requirements gate** → Architect →
 
 Try it without keys (scripted agents, a local git remote and an in-memory GitHub): `docker compose up --build -d`, open http://localhost:5173, type a requirement and choose **Scripted demo (no keys)**.
 
-Live runs need `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env`. The token should be a fine-grained PAT for the target repo only, with Contents RW, Pull requests RW, Checks R and Commit statuses R. Choose **Start run**; the default target is [agentic-sdlc-sandbox](https://github.com/gagandeepp/agentic-sdlc-sandbox). `make smoke` runs one live run end to end (about $1–2).
+Live runs need `AGENT_ANTHROPIC_KEY` and `AGENT_GITHUB_TOKEN` in `.env`. The token should be a fine-grained PAT for the target repo only, with Contents RW, Pull requests RW, Checks R and Commit statuses R. Choose **Start run**; the default target is [agent-factory-sandbox](https://github.com/gagandeepp/agent-factory-sandbox). `make smoke` runs one live run end to end (about $1–2).

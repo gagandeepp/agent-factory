@@ -11,7 +11,7 @@
 - Web: Node 24, pnpm 12, Vite 8, React 19, TypeScript 6.0, Tailwind 4, Zustand 5, React Router 8, TanStack Virtual, and json-schema-to-typescript. Tests use Vitest 5 and Testing Library.
 - Infra: Docker Compose with MongoDB 8.0 and nginx; GitHub Actions for CI.
 
-**Spec:** `docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md`
+**Spec:** `docs/superpowers/specs/2026-10-13-agent-factory-design.md`
 
 ## Global Constraints
 
@@ -51,7 +51,7 @@
 `api/pyproject.toml`:
 ```toml
 [project]
-name = "agentic-sdlc-api"
+name = "agent-factory-api"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
@@ -118,7 +118,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     mongo_uri: str = "mongodb://localhost:27017"
-    mongo_db: str = "agentic_sdlc"
+    mongo_db: str = "agent_factory"
     mongo_timeout_ms: int = 3000
     enable_dev_routes: bool = False
     cors_origins: list[str] = ["http://localhost:5173"]
@@ -244,7 +244,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await client.close()
 
-    app = FastAPI(title="agentic-sdlc", lifespan=lifespan)
+    app = FastAPI(title="agent-factory", lifespan=lifespan)
     app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
@@ -295,7 +295,7 @@ git commit -m "feat(api): FastAPI skeleton with Mongo-aware health check" -m "Co
 `web/package.json`:
 ```json
 {
-  "name": "agentic-sdlc-web",
+  "name": "agent-factory-web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -396,7 +396,7 @@ export default tseslint.config(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>agentic-sdlc</title>
+    <title>agent-factory</title>
   </head>
   <body>
     <div id="root"></div>
@@ -458,7 +458,7 @@ test('renders the shell with the runs page at /', () => {
       <App />
     </MemoryRouter>,
   )
-  expect(screen.getByRole('link', { name: 'agentic-sdlc' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'agent-factory' })).toHaveAttribute('href', '/')
   expect(screen.getByRole('heading', { name: 'Runs' })).toBeInTheDocument()
 })
 ```
@@ -492,7 +492,7 @@ export default function App() {
     <div className="min-h-screen">
       <nav className="flex h-14 items-center border-b border-slate-800 px-6">
         <Link to="/" className="font-semibold tracking-tight">
-          agentic-sdlc
+          agent-factory
         </Link>
       </nav>
       <Routes>
@@ -642,7 +642,7 @@ services:
         required: false
     environment:
       MONGO_URI: mongodb://mongo:27017
-      MONGO_DB: agentic_sdlc
+      MONGO_DB: agent_factory
       ENABLE_DEV_ROUTES: "true"
     ports: ["8080:8080"]
     depends_on:
@@ -663,7 +663,7 @@ volumes:
 # Copy to .env for local development (.env is gitignored).
 # Agent and GitHub credentials are introduced in Plan 2 (agent layer).
 MONGO_URI=mongodb://localhost:27017
-MONGO_DB=agentic_sdlc
+MONGO_DB=agent_factory
 ENABLE_DEV_ROUTES=true
 ```
 
@@ -693,14 +693,14 @@ test:
 
 `README.md`:
 ````markdown
-# agentic-sdlc
+# agent-factory
 
 A team of Claude agents takes a free-text requirement to a GitHub pull request, the way a manual SDLC does: BA → Architect → parallel Devs → Integrator → Reviewer → QA → DevOps, with human approval gates. A React "mission control" GUI shows the run live: agent interactions, the messages passed between agents, context size, and input/output tokens.
 
-> **Status:** under construction. Progress is tracked in the [milestones](https://github.com/gagandeepp/agentic-sdlc/wiki/Milestones).
+> **Status:** under construction. Progress is tracked in the [milestones](https://github.com/gagandeepp/agent-factory/wiki/Milestones).
 
-- Design spec: [docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md](docs/superpowers/specs/2026-10-13-agentic-sdlc-design.md)
-- Design discussion: [#1](https://github.com/gagandeepp/agentic-sdlc/discussions/1)
+- Design spec: [docs/superpowers/specs/2026-10-13-agent-factory-design.md](docs/superpowers/specs/2026-10-13-agent-factory-design.md)
+- Design discussion: [#1](https://github.com/gagandeepp/agent-factory/discussions/1)
 
 ## Quick start
 
@@ -795,7 +795,7 @@ Expected: `{"status":"ok","mongo":"ok"}` from both health calls (the second goes
 git add -A
 git commit -m "build: docker compose stack, Makefile, README, CI" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git push
-GH_TOKEN=$(gh auth token -u gagandeepp) gh run watch --repo gagandeepp/agentic-sdlc --exit-status
+GH_TOKEN=$(gh auth token -u gagandeepp) gh run watch --repo gagandeepp/agent-factory --exit-status
 ```
 Expected: all three jobs pass.
 
@@ -2628,7 +2628,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await asyncio.gather(*background, return_exceptions=True)
             await client.close()
 
-    app = FastAPI(title="agentic-sdlc", lifespan=lifespan)
+    app = FastAPI(title="agent-factory", lifespan=lifespan)
     app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
@@ -4365,10 +4365,10 @@ Then `make down`.
 git add web
 git commit -m "feat(web): live run page with SSE streaming, agent cards, and metrics strip" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git push
-GH_TOKEN=$(gh auth token -u gagandeepp) gh run watch --repo gagandeepp/agentic-sdlc --exit-status
+GH_TOKEN=$(gh auth token -u gagandeepp) gh run watch --repo gagandeepp/agent-factory --exit-status
 ```
 Expected: all four CI jobs (api, web, docker, generated) pass.
 
 - [ ] **Step 8: Mark M1 and M2 done in the wiki**
 
-In the wiki repo (`agentic-sdlc.wiki`), edit `Milestones.md` so rows 1 and 2 read `✅ Done (Plan 1)` and row 3 reads `🟡 Planning`. Commit with `docs: M1–M2 complete`, then push.
+In the wiki repo (`agent-factory.wiki`), edit `Milestones.md` so rows 1 and 2 read `✅ Done (Plan 1)` and row 3 reads `🟡 Planning`. Commit with `docs: M1–M2 complete`, then push.

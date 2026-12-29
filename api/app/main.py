@@ -118,7 +118,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await http.aclose()
             await client.close()
 
-    app = FastAPI(title="agentic-sdlc", lifespan=lifespan)
+    app = FastAPI(title="agent-factory", lifespan=lifespan)
     app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,

@@ -18,7 +18,7 @@ from app.llm.pricing import PricingTable
 
 log = logging.getLogger(__name__)
 
-BUDGET_EXHAUSTED_MESSAGE = "agentic-sdlc run budget exhausted"
+BUDGET_EXHAUSTED_MESSAGE = "agent-factory run budget exhausted"
 
 
 @dataclass

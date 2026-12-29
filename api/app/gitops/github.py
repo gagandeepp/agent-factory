@@ -91,7 +91,7 @@ class HttpGitHubClient:
             "Authorization": f"Bearer {self._token.get_secret_value()}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "agentic-sdlc",
+            "User-Agent": "agent-factory",
         }
         try:
             response = await self._http.request(
